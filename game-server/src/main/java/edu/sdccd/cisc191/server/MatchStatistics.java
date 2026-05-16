@@ -1,44 +1,80 @@
 package edu.sdccd.cisc191.server;
 
-/**
- * Tracks server-wide match statistics shared by many gRPC request threads.
- */
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+
 public class MatchStatistics {
 
-    // TODO 9: Replace these counters with a thread-safe design.
-    // Recommended: AtomicInteger joinedMatchCount and AtomicInteger completedMatchCount.
-    private int joinedMatchCount = 0;
-    private int completedMatchCount = 0;
+    private final AtomicInteger totalJoins = new AtomicInteger(0);
+    private final AtomicInteger rankedJoins = new AtomicInteger(0);
+    private final AtomicInteger casualJoins = new AtomicInteger(0);
+    private final AtomicInteger completedMatchCount = new AtomicInteger(0);
 
-    /**
-     * TODO 9: Make this update thread-safe.
-     */
-    public void recordJoin() {
-        joinedMatchCount = joinedMatchCount + 1;
+    private final ConcurrentHashMap<String, AtomicInteger> difficultyCounts =
+            new ConcurrentHashMap<>();
+
+    public void recordJoin(String difficulty, boolean ranked) {
+
+        totalJoins.incrementAndGet();
+
+        if (ranked) {
+            rankedJoins.incrementAndGet();
+        } else {
+            casualJoins.incrementAndGet();
+        }
+
+        String effectiveDifficulty =
+                (difficulty == null || difficulty.isBlank())
+                        ? "Normal"
+                        : difficulty.trim();
+
+        difficultyCounts
+                .computeIfAbsent(effectiveDifficulty, d -> new AtomicInteger(0))
+                .incrementAndGet();
     }
 
-    /**
-     * TODO 9: Make this update thread-safe.
-     */
     public void recordCompletion() {
-        completedMatchCount = completedMatchCount + 1;
+        completedMatchCount.incrementAndGet();
     }
 
+    public int getTotalJoins() {
+        return totalJoins.get();
+    }
+
+    // compatibility with existing tests
     public int getJoinedMatchCount() {
-        return joinedMatchCount;
+        return totalJoins.get();
     }
 
     public int getCompletedMatchCount() {
-        return completedMatchCount;
+        return completedMatchCount.get();
     }
 
-    /**
-     * TODO 9: Return a readable, thread-safe statistics summary.
-     *
-     * Expected format:
-     * Server stats: 3 joined, 2 completed
-     */
+    public int getRankedJoins() {
+        return rankedJoins.get();
+    }
+
+    public int getCasualJoins() {
+        return casualJoins.get();
+    }
+
+    public int getJoinCountForDifficulty(String difficulty) {
+
+        String effectiveDifficulty =
+                (difficulty == null || difficulty.isBlank())
+                        ? "Normal"
+                        : difficulty.trim();
+
+        AtomicInteger count = difficultyCounts.get(effectiveDifficulty);
+
+        return count == null ? 0 : count.get();
+    }
+
     public String buildStatusLine() {
-        return "TODO: server stats";
+        return "Server stats: "
+                + totalJoins.get()
+                + " joined, "
+                + completedMatchCount.get()
+                + " completed";
     }
 }
