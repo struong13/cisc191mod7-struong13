@@ -229,7 +229,11 @@ public class GameController {
      */
     public static void runOnFxThread(Runnable action) {
         if (action != null) {
-            action.run();
+            if (Platform.isFxApplicationThread()) {
+                action.run();
+            } else {
+                Platform.runLater(action);
+            }
         }
     }
 

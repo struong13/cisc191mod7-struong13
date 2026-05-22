@@ -91,7 +91,7 @@ public class MatchViewModel {
      */
     public String buildMatchSummary(String difficulty, boolean ranked) {
         if (matchId == null || matchId.isBlank()) {
-            return "No match found.";
+            return "No match";
         }
 
         return String.format(
