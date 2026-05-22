@@ -33,11 +33,7 @@ public class GameGrpcClient {
         return new Task<>() {
             @Override
             protected JoinMatchResponse call() {
-                JoinMatchRequest request = JoinMatchRequest.newBuilder()
-                        .setPlayerName(playerName)
-                        .setDifficulty(difficulty)
-                        .setRanked(ranked)
-                        .build();
+                JoinMatchRequest request = buildJoinMatchRequest(playerName, difficulty, ranked);
 
                 return blockingStub.joinMatch(request);
             }
@@ -56,9 +52,13 @@ public class GameGrpcClient {
      */
     public static JoinMatchRequest buildJoinMatchRequest(String playerName, String difficulty, boolean ranked) {
         return JoinMatchRequest.newBuilder()
-                .setPlayerName("TODO")
-                .setDifficulty("TODO")
-                .setRanked(false)
+                .setPlayerName(
+                        (playerName == null || playerName.isBlank()) ? "Player" : playerName.trim()
+                )
+                .setDifficulty(
+                        (difficulty == null || difficulty.isBlank()) ? "Normal" : difficulty.trim()
+                )
+                .setRanked(ranked)
                 .build();
     }
 

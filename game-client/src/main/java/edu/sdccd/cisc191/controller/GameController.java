@@ -210,7 +210,12 @@ public class GameController {
      * - Trim playerName and difficulty.
      */
     public static String buildJoinLogMessage(String playerName, String difficulty, boolean ranked) {
-        return "TODO: build join log message";
+        return String.format(
+                "Joining %s match as %s on %s difficulty...",
+                (ranked) ? "ranked" : "casual",
+                (playerName == null || playerName.isBlank()) ? "Player" : playerName.trim(),
+                (difficulty == null || difficulty.isBlank()) ? "Normal" : difficulty.trim()
+        );
     }
 
     /**
