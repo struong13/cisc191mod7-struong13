@@ -198,12 +198,12 @@ public class GameController {
 
     /**
      * TODO 3: Complete this controller helper.
-     *
+     * <p>
      * Return exactly:
      * Joining ranked match as Ada on Hard difficulty...
      * or:
      * Joining casual match as Ada on Normal difficulty...
-     *
+     * <p>
      * Requirements:
      * - Use "Player" when playerName is null or blank.
      * - Use "Normal" when difficulty is null or blank.
@@ -220,7 +220,7 @@ public class GameController {
 
     /**
      * TODO 8: Complete this helper so UI updates are safe from any thread.
-     *
+     * <p>
      * JavaFX controls must be changed on the JavaFX Application Thread.
      * Requirements:
      * - If action is null, do nothing.
@@ -238,6 +238,7 @@ public class GameController {
     }
 
     private void runInBackground(Task<?> task) {
+        if (task == null) return;
         Thread thread = new Thread(task);
         thread.setDaemon(true);
         thread.start();
